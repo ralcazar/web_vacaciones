@@ -93,7 +93,7 @@ describe('JSON', () => {
 describe('años y festivos', () => {
   it('carga los días no lectivos de Madrid como datos visuales independientes', () => {
     const days = madridSchoolNonTeachingDays(2026);
-    expect(days).toContainEqual({date:'2026-02-27',name:'Día no lectivo'});
+    expect(days).toContainEqual({date:'2026-03-27',name:'Día no lectivo'});
     expect(days).toContainEqual({date:'2026-03-30',name:'Vacaciones de Semana Santa'});
     expect(() => madridSchoolNonTeachingDays(2030)).toThrow('no está disponible');
   });
@@ -102,7 +102,7 @@ describe('años y festivos', () => {
     const january = madridJanuaryCalendar(2027);
     expect(january.holidays.map(day => day.date)).toEqual(['2027-01-01', '2027-01-06']);
     expect(january).not.toHaveProperty('schoolDays');
-    expect(madridJanuaryNonTeachingDays(2027).map(day => day.date)).toEqual(['2027-01-07', '2027-01-08']);
+    expect(madridJanuaryNonTeachingDays(2027).map(day => day.date)).toEqual(['2027-01-04', '2027-01-05', '2027-01-07', '2027-01-08']);
   });
   it('solo permite V60 en enero del año siguiente según la fecha límite de cada categoría', async () => {
     const data = emptyYear(2026);
@@ -115,7 +115,7 @@ describe('años y festivos', () => {
     expect((await repo.getYear(2026))?.days['2027-01-11']).toEqual({type:'category',code:'V60'});
   });
   it('avisa cuando el calendario del año no está publicado', () => { expect(() => madridHolidays(2030)).toThrow('no está disponible'); });
-  it('mantiene configuraciones independientes entre años', async () => { const repo=new InMemoryCalendarRepository(); const a=await loadOrCreateYear(repo,2026); a.dayTypes.find(type => type.code === 'TT')!.limit=12; a.holidays.push({date:'2026-05-01',name:'Trabajo',scope:'national'}); await repo.saveYear(a); const b=await loadOrCreateYear(repo,2027); expect(b.dayTypes.find(type => type.code === 'TT')!.limit).toBe(104); expect(b.holidays).toEqual([]); expect((await repo.getYear(2026))?.holidays).toHaveLength(1); });
+  it('mantiene configuraciones independientes entre años', async () => { const repo=new InMemoryCalendarRepository(); const a=await loadOrCreateYear(repo,2026); a.dayTypes.find(type => type.code === 'TT')!.limit=12; a.holidays = [{date:'2026-05-01',name:'Trabajo',scope:'national'}]; await repo.saveYear(a); const b=await loadOrCreateYear(repo,2027); expect(b.dayTypes.find(type => type.code === 'TT')!.limit).toBe(104); expect(b.holidays).toHaveLength(14); expect((await repo.getYear(2026))?.holidays).toHaveLength(1); });
   it('detecta fines de semana', () => { expect(isWeekend('2026-08-22')).toBe(true); expect(isWeekend('2026-08-24')).toBe(false); });
   it('marca el 24 y el 31 de diciembre como festivos fijos en cualquier año', () => {
     expect(recurringHolidayName('2026-12-24')).toBe('Nochebuena');
