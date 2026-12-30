@@ -49,7 +49,7 @@ describe('calendario laboral de Madrid capital', () => {
   });
 
   it('mantiene sincronizada la migración de 2027 con el calendario publicado', () => {
-    const sql = readFileSync(new URL('../supabase/migrations/20261230000000_holidays_2027.sql', import.meta.url), 'utf8');
+    const sql = readFileSync(new URL('../supabase/migrations/20261230233012_holidays_2027.sql', import.meta.url), 'utf8');
     const rows = [...sql.matchAll(/\('(2027-\d\d-\d\d)', '([^']+)', '(national|regional|local)'\)/g)]
       .map(([, date, name, scope]) => ({ date, name, scope }));
     expect(rows).toEqual(madridHolidays(2027));

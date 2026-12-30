@@ -6,6 +6,6 @@ La vista propone 07:30–14:30, jornada normal de 7 h 36 min y ningún lugar par
 
 ## Aplicar la migración en Supabase
 
-Aplica [`20261230000001_jornada.sql`](../supabase/migrations/20261230000001_jornada.sql) antes de publicar la vista. En **SQL Editor**, abre una consulta nueva en el proyecto de esta aplicación, pega el archivo completo y ejecútalo una vez. Aplica también las demás migraciones pendientes del repositorio en el orden de sus nombres. Este método requiere reconciliar las versiones aplicadas manualmente en el historial antes de usar `supabase db push` en ese proyecto.
+Aplica [`20261230233018_jornada.sql`](../supabase/migrations/20261230233018_jornada.sql) antes de publicar la vista. En **SQL Editor**, abre una consulta nueva en el proyecto de esta aplicación, pega el archivo completo y ejecútalo una vez. Aplica también las demás migraciones pendientes del repositorio en el orden de sus nombres. Este método requiere reconciliar las versiones aplicadas manualmente en el historial antes de usar `supabase db push` en ese proyecto.
 
 Si el proyecto ya usa el historial de migraciones de la CLI, ejecuta desde la raíz del repositorio `supabase link --project-ref <referencia>` si aún falta vincularlo. Comprueba las migraciones pendientes con `supabase db push --dry-run` y aplícalas con `supabase db push`. Consulta la [referencia de la CLI de Supabase](https://supabase.com/docs/reference/cli/supabase-db-push).
