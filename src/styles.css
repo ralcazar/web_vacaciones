@@ -19,9 +19,9 @@
 .month-heading h3{margin:0}
 .month-heading span{color:#66766f;font-size:11px;white-space:nowrap}
 .month-heading strong{color:#327f77}
-.calendar+.legend{padding-top:24px;padding-bottom:0}
+.calendar-tools+.legend{padding-top:0}
 .lg.holiday-recurring{background:#4f8f63}.day.holiday-recurring{background:#d5eadb;color:#285b38;cursor:default}.day.holiday-recurring:hover{outline:0}
-.calendar-tools{display:flex;align-items:center;gap:14px;margin:0 0 18px}.calendar-tools p{margin:0;color:#66766f;font-size:12px}.school-calendar-button{font-weight:600;white-space:nowrap}.school-calendar-button.active{background:#edf5f2;border-color:#47766b;color:#285b50}.day.school-non-teaching{border:3px solid transparent;background-image:linear-gradient(var(--entry, #f6f7f3),var(--entry, #f6f7f3)),repeating-linear-gradient(135deg,#2c695b 0 3px,#b8d2ca 3px 6px);background-origin:border-box;background-clip:padding-box,border-box}.day.school-non-teaching.weekend{--entry:#eceeea}.day.school-non-teaching.holiday-national{--entry:#f5dfbd}.day.school-non-teaching.holiday-regional{--entry:#efd0c9}.day.school-non-teaching.holiday-local{--entry:#ddd5ee}.day.school-non-teaching.holiday-recurring{--entry:#d5eadb}.lg.school-non-teaching{border:2px dashed #2c695b;background:#edf5f2}
+.calendar-tools{display:flex;align-items:center;gap:14px;margin:0 0 18px}.calendar-tools p{margin:0;color:#66766f;font-size:12px}.school-calendar-button{font-weight:600;white-space:nowrap}.school-calendar-button:disabled{opacity:.6;cursor:default}.school-calendar-button.active{background:#edf5f2;border-color:#47766b;color:#285b50}.day.school-non-teaching{border:3px solid transparent;background-image:linear-gradient(var(--entry, #f6f7f3),var(--entry, #f6f7f3)),repeating-linear-gradient(135deg,#2c695b 0 3px,#b8d2ca 3px 6px);background-origin:border-box;background-clip:padding-box,border-box}.day.school-non-teaching.weekend{--entry:#eceeea}.day.school-non-teaching.holiday-national{--entry:#f5dfbd}.day.school-non-teaching.holiday-regional{--entry:#efd0c9}.day.school-non-teaching.holiday-local{--entry:#ddd5ee}.day.school-non-teaching.holiday-recurring{--entry:#d5eadb}.lg.school-non-teaching{border:2px dashed #2c695b;background:#edf5f2}
 .next-year-month{border:2px solid #d99670}.next-year-month .month-heading h3{color:#a65335}
 @media(max-width:600px){.summary-table th,.summary-table td{padding:9px 8px}}
 @media(max-width:600px){.calendar-tools{align-items:stretch;flex-direction:column}.calendar-tools p{padding:0 4px}.school-calendar-button{white-space:normal;text-align:center}}
@@ -34,54 +34,54 @@
 .month-notice{margin:10px 0 0;color:#6b512f;font-size:12px}
 .import-holidays:disabled{opacity:.55;cursor:default}
 
-.jornada{max-width:900px}
+.jornada{max-width:900px;font-size:16px}
 .jornada-navigation{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px}
-.jornada-navigation .secondary,.jornada-editor .secondary,.jornada-reset-dialog .secondary{padding:9px 12px;color:#234e44;text-decoration:none}
+.jornada-navigation .secondary,.jornada-editor .secondary,.jornada-reset-dialog .secondary{display:inline-grid;place-items:center;min-height:44px;padding:8px 12px;color:#234e44;text-decoration:none}
 .jornada-week-nav{display:flex;align-items:center;gap:9px}
-.jornada-week-nav h2{margin:0;text-align:center;font-family:'Playfair Display',serif;font-size:clamp(17px,3vw,24px)}
-.jornada-week-nav .secondary{min-width:40px;font-size:20px;line-height:1}
+.jornada-week-nav h2{margin:0;text-align:center;font-family:'Playfair Display',serif;font-size:clamp(19px,3vw,26px)}
+.jornada-week-nav .secondary{min-width:44px;font-size:24px;line-height:1}
 .jornada .secondary:disabled{cursor:default;opacity:.55}
 .jornada-editor,.jornada-table-wrap,.jornada-rules>div{background:white;border-radius:14px;padding:16px;box-shadow:0 3px 14px #173d350a}
 .jornada-section-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
-.jornada-section-heading h3,.jornada-reset-dialog h3{margin:0;font:600 19px/1.2 'Playfair Display',serif}
-.jornada-row{display:grid;align-items:center;grid-template-columns:minmax(74px,.8fr) minmax(95px,1.2fr) 40px minmax(60px,.7fr) minmax(60px,.7fr) 34px 52px;gap:7px;min-width:0}
-.jornada-columns{padding:0 6px 6px;text-align:center;color:#50635c;font-size:12px;font-weight:700}
+.jornada-section-heading h3,.jornada-reset-dialog h3{margin:0;font:600 21px/1.2 'Playfair Display',serif}
+.jornada-row{display:grid;align-items:center;grid-template-columns:minmax(74px,.8fr) minmax(95px,1.2fr) 44px minmax(64px,.7fr) minmax(64px,.7fr) 34px 52px;gap:7px;min-width:0}
+.jornada-columns{padding:0 6px 6px;text-align:center;color:#50635c;font-size:14px;font-weight:700}
 .jornada-columns :first-child,.jornada-columns .jornada-calendar-status{text-align:left}
 #jornada-days .jornada-row{padding:6px;border-radius:8px;margin-bottom:4px;background:#f6f7f3}
 #jornada-days .jornada-day-holiday,#jornada-days .jornada-day-leave{background:#f1eeea}
 #jornada-days .jornada-day-telework{background:#edf5f2}
 .jornada-day{min-width:0;display:grid}
-.jornada-day strong{font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.jornada-day strong{font-size:16px;overflow:hidden;text-overflow:ellipsis}
 .jornada-weekday-short,.jornada-status-short{display:none}
-.jornada-day time{color:#50635c;font-size:11px;white-space:nowrap}
-.jornada-status-label{display:block;color:#38584e;font-size:12px;font-weight:600;overflow-wrap:anywhere}
-.jornada-check{display:grid;place-items:center;min-height:34px}
-.jornada-check input{width:17px;height:17px;margin:0;accent-color:#287063}
-.jornada-row select{box-sizing:border-box;width:100%;min-width:0;min-height:34px;padding:4px 3px;border:1px solid #c8d3ca;border-radius:6px;background:white;color:#21352f;font:inherit;font-size:13px;font-variant-numeric:tabular-nums}
+.jornada-day time{color:#50635c;font-size:15px;white-space:nowrap}
+.jornada-status-label{display:block;color:#38584e;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.jornada-check{display:grid;place-items:center;min-height:44px}
+.jornada-check input{width:20px;height:20px;margin:0;accent-color:#287063}
+.jornada-row select{box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:4px 3px;border:1px solid #c8d3ca;border-radius:6px;background:white;color:#21352f;font:inherit;font-size:15px;font-variant-numeric:tabular-nums}
 .jornada-row select:disabled{background:#f6f6f4;color:#59655f;opacity:1}
 .jornada-telework{text-align:center;color:#2a5e50;font-weight:700}
-.jornada-legend{margin:8px 0 0;color:#52675e;font-size:12px}
+.jornada-legend{margin:8px 0 0;color:#52675e;font-size:14px}
 .jornada-feedback{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px}
-.jornada-sync{margin:0;color:#396a5d;font-size:13px}
+.jornada-sync{margin:0;color:#396a5d;font-size:15px}
 .jornada-sync.error{color:#a03928}
 #jornada-save-actions[hidden]{display:none}
 .jornada-summary{grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:12px;margin:12px 0;padding:16px}
-.jornada-summary p{margin:0 0 3px;color:#50635c;font-size:12px}
+.jornada-summary p{margin:0 0 3px;color:#50635c;font-size:14px}
 .jornada-summary strong{font-size:16px}
 .jornada-summary progress{display:block;width:min(100%,160px);height:9px;margin-top:6px;accent-color:#287063}
 .jornada-balance{padding:9px;border-radius:7px;color:#215c4e;background:#edf5f2}
 .jornada-balance.negative{color:#8e3829;background:#fff0eb}
-.jornada-table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.jornada-table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
 .jornada-table caption{text-align:left;font-weight:700;font-size:15px;margin-bottom:8px}
-.jornada-table caption span{margin-left:5px;font-weight:400;font-size:12px;color:#50635c}
+.jornada-table caption span{margin-left:5px;font-weight:400;font-size:14px;color:#50635c}
 .jornada-table th,.jornada-table td{text-align:right;padding:6px;border-bottom:1px solid #e8eee8}
 .jornada-table th:first-child{text-align:left}
-.jornada-table thead th{color:#50635c;font-size:12px}
+.jornada-table thead th{color:#50635c;font-size:14px}
 .jornada-table tbody th{font-weight:500}
 .jornada-table tfoot th,.jornada-table tfoot td{border-bottom:0;font-weight:700}
 .jornada-rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 .jornada-rules h3{margin:0 0 5px;font-size:14px}
-.jornada-rules p,.jornada-reset-dialog p{margin:0;color:#52675e;font-size:13px;line-height:1.45}
+.jornada-rules p,.jornada-reset-dialog p{margin:0;color:#52675e;font-size:15px;line-height:1.45}
 .jornada-reset-dialog{max-width:min(440px,calc(100% - 24px));border:0;border-radius:14px;padding:20px;color:#21352f}
 .jornada-reset-dialog::backdrop{background:#102d28aa}
 .jornada-reset-dialog p{margin:10px 0}
@@ -90,15 +90,16 @@
   .jornada-editor,.jornada-table-wrap,.jornada-rules>div{padding:10px}
   .jornada-navigation{align-items:flex-start}
   .jornada-week-nav{width:100%;justify-content:space-between}
-  .jornada-row{grid-template-columns:minmax(42px,1fr) 25px minmax(56px,1fr) minmax(56px,1fr) 23px minmax(36px,.55fr);gap:3px}
+  .jornada-row{grid-template-columns:minmax(40px,1fr) 44px minmax(52px,1.2fr) minmax(52px,1.2fr) 18px minmax(44px,.7fr);gap:3px}
+  .jornada-columns{padding-inline:4px;font-size:13px}
   #jornada-days .jornada-row{padding:4px}
   .jornada-row .jornada-calendar-status,.jornada-weekday{display:none}
   .jornada-weekday-short,.jornada-status-short{display:block}
-  .jornada-status-short{color:#38584e;font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .jornada-status-label{font-size:11px}
-  .jornada-day strong,.jornada-row select{font-size:12px}
+  .jornada-day time,.jornada-status-short{font-size:12px}
+  .jornada-status-short{color:#38584e;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .jornada-row select{appearance:none;padding:4px 2px;font-size:16px;text-align:center;text-align-last:center}
   .jornada-summary{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:8px}
   .jornada-balance{grid-column:1/-1}
   .jornada-rules{grid-template-columns:1fr}
-  .jornada-table th,.jornada-table td{padding:5px 3px}
+  .jornada-table th,.jornada-table td{padding:6px 3px}
 }

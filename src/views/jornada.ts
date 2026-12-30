@@ -171,7 +171,7 @@ export async function renderJornada(app: HTMLElement, options: JornadaOptions): 
       <section id="jornada-content" aria-busy="true"><p class="jornada-sync" role="status">Cargando la jornada y el calendario…</p></section>
     </main>`;
   app.querySelector<HTMLButtonElement>('#jornada-logout')!.onclick = () => { void signOut(); };
-  app.querySelector<HTMLElement>('.jornada-week-nav h2')!.focus();
+  app.querySelector<HTMLElement>('.jornada-week-nav h2')!.focus({ preventScroll: true });
 
   const content = app.querySelector<HTMLElement>('#jornada-content')!;
   let days: JornadaDay[];

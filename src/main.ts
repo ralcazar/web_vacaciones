@@ -24,8 +24,7 @@ let routeId = 0;
 const pendingCalendarWrites = new Map<string, Promise<void>>();
 const pendingSettingsWrites = new Set<Promise<void>>();
 const pendingAnnualLoads = new Map<number, Promise<YearData>>();
-let schoolCalendarVisible = false;
-let schoolNonTeachingDays: SchoolNonTeachingDay[] = [];
+let schoolCalendarVisible = true;
 const app = document.querySelector<HTMLDivElement>('#app')!;
 const months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const week = ['L','M','X','J','V','S','D'];
@@ -66,8 +65,7 @@ function clearSession() {
   pendingAnnualLoads.clear();
   pendingCalendarWrites.clear();
   pendingSettingsWrites.clear();
-  schoolCalendarVisible = false;
-  schoolNonTeachingDays = [];
+  schoolCalendarVisible = true;
   view = 'calendar';
   renderLogin();
 }
@@ -103,12 +101,10 @@ async function renderRoute() {
   if (!authenticated) return;
   const id = ++routeId;
   const route = readCalendarRoute(new URL(location.href), currentYear);
-  if (year !== route.year) {
-    schoolCalendarVisible = false;
-    schoolNonTeachingDays = [];
-  }
+  if (year !== route.year) schoolCalendarVisible = true;
   year = route.year;
   if (route.monday) {
+    window.scrollTo(0, 0);
     view = 'calendar';
     await renderJornada(app, {
       year,
@@ -122,6 +118,7 @@ async function renderRoute() {
     });
     return;
   }
+  const scrollTop = readCalendarPosition(route.year)?.top ?? 0;
   app.innerHTML = '<main><p class="sync-note" role="status">Cargando el calendario…</p></main>';
   try {
     await waitForCalendarWrites();
@@ -135,15 +132,32 @@ async function renderRoute() {
     priorYearData = previousData;
     loadedUserId = userId;
     render();
+    window.scrollTo(0, scrollTop);
   } catch (error) {
     if (id === routeId) renderFatal(error);
   }
 }
 
+type CalendarPosition = { year: number; top: number };
+
+function readCalendarPosition(calendarYear: number): CalendarPosition | undefined {
+  const position: CalendarPosition | undefined = history.state?.calendarPosition;
+  return position?.year === calendarYear ? position : undefined;
+}
+
 function navigate(href: string) {
-  history.pushState(null, '', href);
+  const from = readCalendarRoute(new URL(location.href), currentYear);
+  const to = readCalendarRoute(new URL(href, location.href), currentYear);
+  let calendarPosition = readCalendarPosition(from.year);
+  if (!from.monday && app.querySelector('.calendar')) {
+    calendarPosition = { year: from.year, top: window.scrollY };
+    history.replaceState({ calendarPosition }, '');
+  }
+  history.pushState(from.year === to.year ? { calendarPosition } : null, '', href);
   void renderRoute();
 }
+
+history.scrollRestoration = 'manual';
 
 window.addEventListener('popstate', () => { void renderRoute(); });
 app.addEventListener('click', event => {
@@ -160,7 +174,7 @@ function weekLink(date: string) {
   return `<a class="calendar-week-link" data-route href="${esc(routeHref(year, monday))}" aria-label="Abrir jornada de la semana del ${monday}" title="Abrir jornada semanal">›</a>`;
 }
 
-function monthMarkup(calendarYear: number, month: number, nextYearJanuary = false) {
+function monthMarkup(calendarYear: number, month: number, schoolDays: ReadonlyMap<string, SchoolNonTeachingDay>, nextYearJanuary = false) {
   const first = new Date(calendarYear, month, 1); const count = new Date(calendarYear, month + 1, 0).getDate();
   const monthPrefix = `${calendarYear}-${String(month + 1).padStart(2, '0')}`;
   const teleworkDays = Object.entries(data.days).filter(([date, entry]) => date.startsWith(monthPrefix) && entry.code === TELEWORK_CODE && !isRecurringHoliday(date)).length;
@@ -174,7 +188,7 @@ function monthMarkup(calendarYear: number, month: number, nextYearJanuary = fals
     const priorEntry = nextYearJanuary || recurringName || data.days[date] ? undefined : priorYearData?.days[date];
     const entry = recurringName ? undefined : data.days[date] ?? priorEntry;
     const holiday = (januaryCalendar?.holidays ?? data.holidays).find(h => h.date === date);
-    const schoolOverlayDay = schoolCalendarVisible ? schoolNonTeachingDays.find(item => item.date === date) : undefined;
+    const schoolOverlayDay = schoolDays.get(date);
     const weekend = isWeekend(date);
     if (day > 1 && (day - 1 + blanks) % 7 === 0) cells += weekLink(date);
     let label = ''; let accessibleLabel = ''; let style = ''; let cls = weekend ? 'weekend' : '';
@@ -211,25 +225,40 @@ function shell(content: string) {
 function render() {
   if (!authenticated || loadedUserId !== userId || data?.year !== year || readCalendarRoute(new URL(location.href), currentYear).monday) return;
   if (view === 'settings') return renderSettings();
-  shell(`<main><section class="summary"><div><p class="eyebrow">SALDOS ANUALES</p><h2>Tu año, de un vistazo</h2></div>${countersMarkup()}</section><div class="calendar-tools"><button class="secondary school-calendar-button ${schoolCalendarVisible ? 'active' : ''}" id="school-calendar" aria-pressed="${schoolCalendarVisible}">${schoolCalendarVisible ? 'Ocultar calendario lectivo' : 'Cargar calendario lectivo de Madrid'}</button>${schoolCalendarVisible ? `<p>${schoolCoverageNotice()}Los días no lectivos aparecen con un marco rayado en esta vista temporal.</p>` : ''}</div><section class="calendar">${months.map((_,m) => monthMarkup(year, m)).join('')}${monthMarkup(year + 1, 0, true)}</section><section class="legend" aria-label="Leyenda">${data.dayTypes.map(t => `<span><i class="lg" style="background:${t.color}"></i>${esc(t.name)}</span>`).join('')}<span><i class="lg holiday-national"></i>Festivo nacional</span><span><i class="lg holiday-regional"></i>Comunidad de Madrid</span><span><i class="lg holiday-local"></i>Ciudad de Madrid</span><span><i class="lg holiday-recurring"></i>Festivo fijo</span><span><i class="lg weekend"></i>Fin de semana</span>${schoolCalendarVisible ? '<span><i class="lg school-non-teaching"></i>No lectivo</span>' : ''}</section></main>`);
-  app.querySelector('#school-calendar')!.addEventListener('click', toggleSchoolCalendar);
-  app.querySelectorAll<HTMLButtonElement>('.day:not(:disabled)').forEach(b => b.onclick = () => cycleDay(b.dataset.date!));
-}
-function toggleSchoolCalendar() {
-  if (schoolCalendarVisible) { schoolCalendarVisible = false; schoolNonTeachingDays = []; return render(); }
-  try {
-    const nextJanuary = madridJanuaryNonTeachingDays(year + 1);
-    const annual = madridSchoolCoverage(year) === 'unavailable' && nextJanuary.length ? [] : madridSchoolNonTeachingDays(year);
-    schoolNonTeachingDays = [...annual, ...nextJanuary];
-    schoolCalendarVisible = true;
+  const schoolCoverage = madridSchoolCoverage(year);
+  const nextJanuary = madridJanuaryNonTeachingDays(year + 1);
+  const hasSchoolDays = schoolCoverage !== 'unavailable' || nextJanuary.length > 0;
+  const showSchoolDays = hasSchoolDays && schoolCalendarVisible;
+  const schoolDays = new Map((showSchoolDays ? [
+    ...(schoolCoverage === 'unavailable' ? [] : madridSchoolNonTeachingDays(year)),
+    ...nextJanuary,
+  ] : []).map(day => [day.date, day]));
+  const schoolNotice = schoolCoverage === 'partial' ? `Datos parciales de ${year}. Pendiente el calendario del curso ${year}/${String(year + 1).slice(-2)}.`
+    : schoolCoverage === 'unavailable' ? (nextJanuary.length ? `Solo están disponibles los días publicados de enero de ${year + 1}.` : `No hay datos del calendario lectivo de Madrid para ${year}.`) : '';
+
+  shell(`<main>
+    <section class="summary"><div><p class="eyebrow">SALDOS ANUALES</p><h2>Tu año, de un vistazo</h2></div>${countersMarkup()}</section>
+    <div class="calendar-tools">
+      <button class="secondary school-calendar-button ${showSchoolDays ? 'active' : ''}" id="school-calendar" aria-pressed="${showSchoolDays}"${hasSchoolDays ? '' : ' disabled'}>${showSchoolDays ? 'Ocultar calendario lectivo' : 'Mostrar calendario lectivo de Madrid'}</button>
+      ${schoolNotice ? `<p>${schoolNotice}</p>` : ''}
+    </div>
+    <section class="legend" aria-label="Leyenda">
+      ${showSchoolDays ? '<span><i class="lg school-non-teaching"></i>Día no lectivo</span>' : ''}
+      ${data.dayTypes.map(t => `<span><i class="lg" style="background:${t.color}"></i>${esc(t.name)}</span>`).join('')}
+      <span><i class="lg holiday-national"></i>Festivo nacional</span>
+      <span><i class="lg holiday-regional"></i>Comunidad de Madrid</span>
+      <span><i class="lg holiday-local"></i>Ciudad de Madrid</span>
+      <span><i class="lg holiday-recurring"></i>Festivo fijo</span>
+      <span><i class="lg weekend"></i>Fin de semana</span>
+    </section>
+    <section class="calendar">${months.map((_, month) => monthMarkup(year, month, schoolDays)).join('')}${monthMarkup(year + 1, 0, schoolDays, true)}</section>
+  </main>`);
+  app.querySelector('#school-calendar')!.addEventListener('click', () => {
+    schoolCalendarVisible = !schoolCalendarVisible;
     render();
-  }
-  catch (error) { alert(error instanceof Error ? error.message : 'No se pudo cargar el calendario lectivo.'); }
-}
-function schoolCoverageNotice() {
-  if (madridSchoolCoverage(year) === 'partial') return `Datos parciales de ${year}. Pendiente el calendario del curso ${year}/${String(year + 1).slice(-2)}. `;
-  if (madridSchoolCoverage(year) === 'unavailable') return `Solo están disponibles los días publicados de enero de ${year + 1}. `;
-  return '';
+    app.querySelector<HTMLElement>('#school-calendar')!.focus({ preventScroll: true });
+  });
+  app.querySelectorAll<HTMLButtonElement>('.day:not(:disabled)').forEach(b => b.onclick = () => cycleDay(b.dataset.date!));
 }
 async function cycleDay(date: string) {
   if (pendingCalendarWrites.has(date)) return;
