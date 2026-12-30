@@ -1,6 +1,7 @@
 import type { CalendarEntry, YearConfig, YearData } from '../domain/models';
 import { defaultUseUntil, HALF_LD_CODE, HALF_LD_LIMIT, SAN_ISIDRO_CODE } from '../domain/calendar';
 import type { CalendarRepository } from '../repositories/CalendarRepository';
+import { madridHolidayCoverage, mergeMadridHolidays } from './madridHolidays';
 
 export const emptyYear = (year: number): YearData => ({
   version: 3,
@@ -24,6 +25,9 @@ export async function loadOrCreateYear(repository: CalendarRepository, year: num
   const existing = await repository.getYear(year);
   if (existing) return existing;
   const created = emptyYear(year);
+  // Solo se inicializan festivos publicados al crear un año. Los años
+  // existentes conservan sus ajustes y eliminaciones manuales.
+  if (madridHolidayCoverage(year) === 'complete') created.holidays = mergeMadridHolidays([], year);
   await repository.saveYear(created);
   return created;
 }
